@@ -1,35 +1,51 @@
-[![progress-banner](https://backend.codecrafters.io/progress/shell/0240c46f-cc29-4db5-be2c-6226dbe88b1b)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+# shell-java
 
-This is a starting point for Java solutions to the
-["Build Your Own Shell" Challenge](https://app.codecrafters.io/courses/shell/overview).
+A POSIX-style command shell written in Java. It runs builtins and external programs, chains them into pipelines, redirects output, keeps persistent history, and tab-completes commands.
 
-In this challenge, you'll build your own POSIX compliant shell that's capable of
-interpreting shell commands, running external programs and builtin commands like
-cd, pwd, echo and more. Along the way, you'll learn about shell command parsing,
-REPLs, builtin commands, and more.
+Built through the CodeCrafters ["Build Your Own Shell"](https://app.codecrafters.io/courses/shell/overview) challenge.
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+## Features
 
-# Passing the first stage
+- **REPL** with line editing and history navigation (up/down arrows) via [JLine](https://github.com/jline/jline3)
+- **Builtins:** `exit`, `echo`, `type`, `pwd`, `cd` (including `~`), and `history`
+- **External programs** resolved from `PATH`
+- **Quoting and escaping:** single quotes, double quotes, and backslash escapes, following POSIX rules
+- **Pipelines** of any length (`cmd1 | cmd2 | cmd3`). Each stage runs concurrently, connected by piped streams, and builtins and external programs can be mixed.
+- **Redirection** of stdout (`>`, `1>`, `>>`, `1>>`) and stderr (`2>`, `2>>`), with append support
+- **Tab completion** for builtins and executables on `PATH`. It completes the common prefix of multiple matches, rings the bell when nothing matches, and lists the options on a second tab.
+- **History:**
+  - `history [n]` shows the last *n* commands
+  - `history -r <file>` reads history from a file
+  - `history -w <file>` writes history to a file
+  - `history -a <file>` appends only the commands added since the last write
+  - If `HISTFILE` is set, history is loaded from it on startup and appended to it on exit
 
-The entry point for your `shell` implementation is in `src/main/java/Main.java`.
-Study and uncomment the relevant code, and push your changes to pass the first
-stage:
+## Requirements
+
+- Java 23+
+- Maven
+
+## Running
 
 ```sh
-git commit -am "pass 1st stage" # any msg
-git push origin master
+./your_program.sh
 ```
 
-Time to move on to the next stage!
+This builds the project with Maven and launches the shell.
 
-# Stage 2 & beyond
+## Project structure
 
-Note: This section is for stages 2 and beyond.
+| File | Purpose |
+| --- | --- |
+| `Main.java` | Terminal setup, key bindings, and the REPL loop |
+| `Shell.java` | Shell state (working directory, history) and pipeline e
+| `CommandParser.java` | Tokenizing, quoting, pipeline splitting, and re
+| `CommandRunner.java` | Runs a single builtin or external process and wires up its streams |
+| `CompleteWordWidget.java` | Custom tab-completion behavior |
+| `PathScanner.java` | Indexes executables found on `PATH` |
+| `BuiltIn.java` / `Command.java` | Builtin enum and parsed-command reco
 
-1. Ensure you have `mvn` installed locally
-1. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main/java/Main.java`.
-1. Commit your changes and run `git push origin master` to submit your solution
-   to CodeCrafters. Test output will be streamed to your terminal.
+## Not yet supported
+
+- Input redirection (`<`)
+- Variables, globbing, and job control
